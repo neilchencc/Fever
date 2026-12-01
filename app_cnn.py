@@ -44,11 +44,12 @@ def show_image(img, width=None, caption=None, center=False, pixelated=False):
     b64 = base64.b64encode(buf.getvalue()).decode()
     w = f"width:{width}px;max-width:100%;" if width else "width:100%;"
     align = "text-align:center;" if center else ""
+    px = "image-rendering:pixelated;" if pixelated else ""
     cap = (f'<div style="font-size:0.85rem;color:#6b7280;margin-top:4px;">{caption}</div>'
            if caption else "")
     st.markdown(
         f'<div style="{align}margin-bottom:8px;">'
-        f'<img src="data:image/png;base64,{b64}" style="{w}{'image-rendering:pixelated;' if pixelated else ''}">'
+        f'<img src="data:image/png;base64,{b64}" style="{w}{px}">'
         f'{cap}</div>',
         unsafe_allow_html=True,
     )
