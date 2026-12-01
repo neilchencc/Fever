@@ -7,6 +7,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import streamlit as st
 from PIL import Image
+import io, base64
 
 
 # ============================================================
@@ -28,6 +29,32 @@ SCALE = "0-255"          # "0-255"：PNG_Dataset（原始像素值）
 
 
 # ============================================================
+# Image helper — 直接把圖片內嵌成 base64，不經過 Streamlit 的 /media 網址
+# （部分網路環境或瀏覽器會擋 /media，導致圖片破圖）
+# ============================================================
+
+def show_image(img, width=None, caption=None, center=False, pixelated=False):
+    buf = io.BytesIO()
+    if isinstance(img, Image.Image):
+        img.save(buf, format="PNG")
+    elif isinstance(img, (bytes, bytearray)):
+        buf.write(img)
+    else:  # matplotlib figure
+        img.savefig(buf, format="png", dpi=120, bbox_inches="tight")
+    b64 = base64.b64encode(buf.getvalue()).decode()
+    w = f"width:{width}px;max-width:100%;" if width else "width:100%;"
+    align = "text-align:center;" if center else ""
+    cap = (f'<div style="font-size:0.85rem;color:#6b7280;margin-top:4px;">{caption}</div>'
+           if caption else "")
+    st.markdown(
+        f'<div style="{align}margin-bottom:8px;">'
+        f'<img src="data:image/png;base64,{b64}" style="{w}{'image-rendering:pixelated;' if pixelated else ''}">'
+        f'{cap}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+# ============================================================
 # Page config & Logo
 # ============================================================
 
@@ -38,9 +65,7 @@ st.set_page_config(
 )
 
 if os.path.exists(LOGO_FILE):
-    c1, c2, c3 = st.columns([1, 2, 1])
-    with c2:
-        st.image(LOGO_FILE, use_container_width=True)
+    show_image(Image.open(LOGO_FILE), width=320, center=True)
 
 st.title("📈 Fever Prediction in Children")
 st.caption("DenseNet121 · temperature-curve image model (zero substitution)")
@@ -288,11 +313,10 @@ if start_prediction:
     rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
     c1, c2 = st.columns([1, 2])
     with c1:
-        st.image(Image.fromarray(rgb).resize((224, 224), Image.NEAREST),
-                 caption="Image fed to the model", use_container_width=False)
+        show_image(Image.fromarray(rgb), width=224, caption="Image fed to the model", pixelated=True)
     with c2:
-        st.image(Image.fromarray(rgb).resize((448, 448), Image.NEAREST),
-                 caption="Enlarged view", use_container_width=True)
+        show_image(Image.fromarray(rgb).resize((448, 448), Image.NEAREST),
+                   width=448, caption="Enlarged view", pixelated=True)
 
     # ---------- Temperature trend ----------
     st.subheader("📉 Temperature Trend")
@@ -313,7 +337,8 @@ if start_prediction:
     ax.grid(True, alpha=0.3)
     ax.legend()
     plt.tight_layout()
-    st.pyplot(fig)
+    show_image(fig)
+    plt.close(fig)
 
 else:
     st.info("⬆️ Please enter the child's temperature data and press "
