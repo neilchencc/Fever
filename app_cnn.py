@@ -106,10 +106,11 @@ def make_png_zero(times, bts, width=224, height=224):
     times: 0–23（自 Day1 08:00 起算的小時數）
     bts  : 體溫 (°C)
     回傳 OpenCV 格式 (BGR) 的 224×224×3 uint8 影像
-    白底、綠色格線、藍色體溫線，無 38°C 紅線
+    白底、灰色格線 (200,200,200)、藍色體溫線，無 38°C 紅線
+    （與 PNG_Dataset/PNG_zero_*_X.npy 相同）
     """
     WHITE = (255, 255, 255)
-    GREEN = (0, 255, 0)      # BGR
+    GRID = (200, 200, 200)   # 訓練資料的格線是灰色
     BLUE = (255, 0, 0)       # BGR
 
     img = np.full((height, width, 3), WHITE, dtype=np.uint8)
@@ -123,12 +124,12 @@ def make_png_zero(times, bts, width=224, height=224):
     # 水平格線（每 0.5°C）
     for bt in np.arange(35.0, 43.1, 0.5):
         y = int(((43.0 - bt) / 8.0) * (height - 1))
-        cv2.line(img, (0, y), (width - 1, y), GREEN, 1)
+        cv2.line(img, (0, y), (width - 1, y), GRID, 1)
 
     # 垂直格線（每小時）
     for t in range(24):
         x = int((t / 23.0) * (width - 1))
-        cv2.line(img, (x, 0), (x, height - 1), GREEN, 1)
+        cv2.line(img, (x, 0), (x, height - 1), GRID, 1)
 
     # 體溫折線
     for i in range(1, len(x_norm)):
@@ -344,3 +345,39 @@ if start_prediction:
 else:
     st.info("⬆️ Please enter the child's temperature data and press "
             "**Start Prediction** to begin the analysis.")
+
+
+# ============================================================
+# Self-check（側邊欄）：用訓練時的 X_test 圖片確認模型載入是否正確
+# 需要 selfcheck.npz（由 notebook 產生，含 X 與 notebook 的預測機率 p）
+# ============================================================
+
+if os.path.exists("selfcheck.npz"):
+    with st.sidebar:
+        st.markdown("### 🔧 Self-check")
+        if st.button("Run self-check"):
+            try:
+                d = np.load("selfcheck.npz")
+                Xs, ps = d["X"].astype("float32"), d["p"]
+                model, source = load_cnn_model()
+                pa = model.predict(Xs, verbose=0).flatten()
+                diff = np.abs(pa - ps)
+                st.write(f"Model: {source}")
+                st.dataframe(pd.DataFrame({"notebook": ps.round(4), "app": pa.round(4),
+                                           "abs diff": diff.round(4)}), hide_index=True)
+                if diff.max() < 0.01:
+                    st.success("✅ 模型載入正確（與 notebook 預測一致）")
+                else:
+                    st.error(f"❌ 最大差異 {diff.max():.3f}：模型權重載入有問題")
+
+                # 比較 app 畫的圖與訓練圖的顏色組成
+                x0 = d["X"][0]
+                cols, cnt = np.unique(x0.reshape(-1, 3), axis=0, return_counts=True)
+                st.write("訓練圖顏色（前 5）：")
+                st.write(pd.DataFrame({"color": [str(c.tolist()) for c in cols],
+                                       "pixels": cnt}).sort_values("pixels", ascending=False).head(5))
+                show_image(Image.fromarray(np.clip(x0 * (255 if x0.max() <= 1 else 1), 0, 255)
+                                           .astype("uint8")), width=224,
+                           caption="Training image X[0]", pixelated=True)
+            except Exception as e:
+                st.error(f"Self-check error: {e}")
