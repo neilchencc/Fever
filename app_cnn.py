@@ -148,22 +148,28 @@ def build_model(input_shape=(224, 224, 3), dense_units=(32,), dropout_rate=0.0):
 
 @st.cache_resource(show_spinner="Loading DenseNet121 model…")
 def load_cnn_model():
-    from tensorflow.keras.models import load_model
+    errors = []
 
-    # 1) 優先讀完整模型（架構 + 權重）
+    # 1) 重建與訓練相同的架構，再載入權重（Keras 2 / Keras 3 都可用）
+    if os.path.exists(WEIGHTS_FILE):
+        try:
+            model = build_model()
+            model.load_weights(WEIGHTS_FILE)
+            return model, "build_model() + zero_final_weights.h5"
+        except Exception as e:
+            errors.append(f"weights: {e}")
+
+    # 2) 讀完整模型（舊版 Keras 存的 .h5 在 Keras 3 可能無法讀）
     if os.path.exists(MODEL_FILE):
         try:
+            from tensorflow.keras.models import load_model
             return load_model(MODEL_FILE, compile=False), "zero_final_model.h5"
         except Exception as e:
-            st.warning(f"⚠️ 無法直接載入 zero_final_model.h5，改用重建架構 + 權重檔。({e})")
+            errors.append(f"full model: {e}")
 
-    # 2) 重建與訓練相同的架構，再載入權重
-    if os.path.exists(WEIGHTS_FILE):
-        model = build_model()
-        model.load_weights(WEIGHTS_FILE)
-        return model, "build_model() + zero_final_weights.h5"
-
-    raise FileNotFoundError("找不到 zero_final_model.h5 或 zero_final_weights.h5")
+    if not errors:
+        raise FileNotFoundError("找不到 zero_final_weights.h5 或 zero_final_model.h5")
+    raise RuntimeError(" | ".join(errors))
 
 
 # ============================================================
