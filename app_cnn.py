@@ -59,7 +59,7 @@ def show_image(img, width=None, caption=None, center=False, pixelated=False):
 # ============================================================
 
 st.set_page_config(
-    page_title="Fever Prediction (DenseNet121)",
+    page_title="Fever Prediction",
     page_icon=LOGO_FILE if os.path.exists(LOGO_FILE) else "🌡️",
     layout="centered",
 )
@@ -282,7 +282,6 @@ if start_prediction:
             """,
             unsafe_allow_html=True,
         )
-        st.caption(f"Model: DenseNet121 ({source}) · threshold = {THRESHOLD}")
 
     except FileNotFoundError as e:
         st.error(f"❌ Missing model file: {e}")
