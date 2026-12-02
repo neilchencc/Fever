@@ -81,7 +81,7 @@ else:
     st.title("Fever Prediction in Children")
 
 st.markdown("""
-**App Description:**
+**App Description:**\\
 This app uses body temperature records from **08:00 of the previous day
 to 08:00 of the current day**. The temperatures are converted into a
 **224 × 224 temperature-curve image**, and a **DenseNet121** model predicts
@@ -93,12 +93,10 @@ Enter body temperatures directly in the table below, then press
 
 **Note:**\\
 (1) The interval between any two consecutive temperature measurements
-should not exceed 8 hours.
-
-(2) The interval between the first and last temperature measurements
+should not exceed 8 hours.\\(2) The interval between the first and last temperature measurements
 should be at least 19 hours.
 
-**Disclaimer:**
+**Disclaimer:**\\
 The prediction results provided by this app are for research and informational purposes only.
 They should not be considered as medical advice, diagnosis, or a substitute for professional
 medical judgment. Clinical decisions should always be made by qualified healthcare professionals
