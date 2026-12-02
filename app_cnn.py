@@ -70,9 +70,13 @@ if os.path.exists(LOGO_FILE):
         logo_b64 = base64.b64encode(f.read()).decode()
     st.markdown(
         f'''
-        <div style="display:flex;align-items:center;gap:16px;margin-bottom:0.5rem;">
-            <img src="data:image/png;base64,{logo_b64}" style="height:68px;width:auto;">
-            <h1 style="margin:0;padding:0;">Fever Prediction in Children</h1>
+        <div style="display:flex;align-items:center;gap:14px;margin:0 0 1rem 0;">
+            <img src="data:image/png;base64,{logo_b64}"
+                 style="height:clamp(40px, 9vw, 60px);width:auto;flex-shrink:0;">
+            <h1 style="margin:0;padding:0;white-space:nowrap;line-height:1.1;
+                       font-size:clamp(1.25rem, 4.6vw, 2.2rem);">
+                Fever Prediction in Children
+            </h1>
         </div>
         ''',
         unsafe_allow_html=True,
