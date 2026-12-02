@@ -71,7 +71,7 @@ if os.path.exists(LOGO_FILE):
     st.markdown(
         f'''
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:0.5rem;">
-            <img src="data:image/png;base64,{logo_b64}" style="height:72px;width:auto;">
+            <img src="data:image/png;base64,{logo_b64}" style="height:68px;width:auto;">
             <h1 style="margin:0;padding:0;">Fever Prediction in Children</h1>
         </div>
         ''',
