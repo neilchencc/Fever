@@ -92,6 +92,7 @@ Enter body temperatures directly in the table below, then press
 **"Start Prediction"**.
 
 **Note:**
+
 (1) The interval between any two consecutive temperature measurements
 should not exceed 8 hours.
 
