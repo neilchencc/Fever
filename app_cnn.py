@@ -16,7 +16,6 @@ import io, base64
 
 MODEL_DIR = "."                                  # 模型檔所在資料夾
 MODEL_FILE = os.path.join(MODEL_DIR, "zero_final_model.h5")
-WEIGHTS_FILE = os.path.join(MODEL_DIR, "zero_final_weights.h5")
 LOGO_FILE = "logo.png"
 
 THRESHOLD = 0.5          # 與訓練程式相同：prob > 0.5 判為發燒
@@ -65,10 +64,21 @@ st.set_page_config(
     layout="centered",
 )
 
+# 標題：Logo 放在標題文字左邊（取代原本的 📈 圖示）
 if os.path.exists(LOGO_FILE):
-    show_image(Image.open(LOGO_FILE), width=320, center=True)
-
-st.title("📈 Fever Prediction in Children")
+    with open(LOGO_FILE, "rb") as f:
+        logo_b64 = base64.b64encode(f.read()).decode()
+    st.markdown(
+        f'''
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:0.5rem;">
+            <img src="data:image/png;base64,{logo_b64}" style="height:72px;width:auto;">
+            <h1 style="margin:0;padding:0;">Fever Prediction in Children</h1>
+        </div>
+        ''',
+        unsafe_allow_html=True,
+    )
+else:
+    st.title("Fever Prediction in Children")
 st.caption("DenseNet121 · temperature-curve image model (zero substitution)")
 
 st.markdown("""
@@ -155,48 +165,15 @@ def to_model_input(img_bgr):
 
 
 # ============================================================
-# Model loading — 參考 06_13_PNG_Densenet121 的 build_model()
+# Model loading — 只讀 zero_final_model.h5
 # ============================================================
 
-def build_model(input_shape=(224, 224, 3), dense_units=(32,), dropout_rate=0.0):
-    from tensorflow.keras.applications import DenseNet121
-    from tensorflow.keras.layers import GlobalAveragePooling2D, Dropout, Dense
-    from tensorflow.keras.models import Model
-
-    base = DenseNet121(weights=None, include_top=False, input_shape=input_shape)
-    x = GlobalAveragePooling2D()(base.output)
-    x = Dropout(dropout_rate)(x)
-    for u in dense_units:
-        x = Dense(u, activation="relu")(x)
-        x = Dropout(dropout_rate)(x)
-    out = Dense(1, activation="sigmoid")(x)
-    return Model(inputs=base.input, outputs=out)
-
-
-@st.cache_resource(show_spinner="Loading DenseNet121 model…")
+@st.cache_resource(show_spinner="Loading CNN model…")
 def load_cnn_model():
-    errors = []
-
-    # 1) 重建與訓練相同的架構，再載入權重（Keras 2 / Keras 3 都可用）
-    if os.path.exists(WEIGHTS_FILE):
-        try:
-            model = build_model()
-            model.load_weights(WEIGHTS_FILE)
-            return model, "build_model() + zero_final_weights.h5"
-        except Exception as e:
-            errors.append(f"weights: {e}")
-
-    # 2) 讀完整模型（舊版 Keras 存的 .h5 在 Keras 3 可能無法讀）
-    if os.path.exists(MODEL_FILE):
-        try:
-            from tensorflow.keras.models import load_model
-            return load_model(MODEL_FILE, compile=False), "zero_final_model.h5"
-        except Exception as e:
-            errors.append(f"full model: {e}")
-
-    if not errors:
-        raise FileNotFoundError("找不到 zero_final_weights.h5 或 zero_final_model.h5")
-    raise RuntimeError(" | ".join(errors))
+    if not os.path.exists(MODEL_FILE):
+        raise FileNotFoundError(f"找不到 {MODEL_FILE}")
+    from tensorflow.keras.models import load_model
+    return load_model(MODEL_FILE, compile=False), "zero_final_model.h5"
 
 
 # ============================================================
