@@ -91,8 +91,7 @@ whether a fever may occur in the coming day.
 Enter body temperatures directly in the table below, then press
 **"Start Prediction"**.
 
-**Note:**
-
+**Note:**\n
 (1) The interval between any two consecutive temperature measurements
 should not exceed 8 hours.
 
