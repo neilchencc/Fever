@@ -322,22 +322,31 @@ if start_prediction:
 
     # ---------- Temperature trend ----------
     st.subheader("📉 Temperature Trend")
-    fig, ax = plt.subplots(figsize=(14, 5))
-    ax.plot(df["DateTime"], df["Temperature"], marker="o", linewidth=2,
-            markersize=6, label="Temperature")
-    ax.axhline(y=38, color="darkred", linestyle="--", linewidth=2,
-               label="Fever Threshold (38°C)")
+    # 與模型輸入圖相同的畫法：白底 (255,255,255)、灰色格線 (200,200,200)、
+    # 藍色體溫線 (0,0,255)；格線每小時一條、每 0.5°C 一條，無 38°C 紅線
+    WHITE_MPL = (1.0, 1.0, 1.0)
+    GRID_MPL = (200 / 255, 200 / 255, 200 / 255)
+    BLUE_MPL = (0.0, 0.0, 1.0)
 
-    hourly = pd.date_range(start=start_time, end=end_time, freq="1h")
+    fig, ax = plt.subplots(figsize=(14, 5), facecolor=WHITE_MPL)
+    ax.set_facecolor(WHITE_MPL)
+    ax.plot(df["DateTime"], df["Temperature"], color=BLUE_MPL, linewidth=2,
+            label="Temperature")
+
+    hourly = pd.date_range(start=start_time, end=start_time + timedelta(hours=23), freq="1h")
     labels = [f"{'Day1' if t.date() == day1_date.date() else 'Day2'} {t.strftime('%H:%M')}"
               for t in hourly]
     ax.set_xticks(hourly)
     ax.set_xticklabels(labels, rotation=45, ha="right")
+    ax.set_xlim(hourly[0], hourly[-1])
+    ax.set_yticks(np.arange(35.0, 43.01, 0.5))
     ax.set_ylim(35, 43)
     ax.set_xlabel("Time")
     ax.set_ylabel("Temperature (°C)")
-    ax.grid(True, alpha=0.3)
-    ax.legend()
+    ax.grid(True, color=GRID_MPL, linewidth=1, alpha=1.0)
+    ax.set_axisbelow(True)
+    for s in ax.spines.values():
+        s.set_color(GRID_MPL)
     plt.tight_layout()
     show_image(fig)
     plt.close(fig)
