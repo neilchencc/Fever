@@ -93,7 +93,8 @@ Enter body temperatures directly in the table below, then press
 
 **Note:**\\
 (1) The interval between any two consecutive temperature measurements
-should not exceed 8 hours.\\(2) The interval between the first and last temperature measurements
+should not exceed 8 hours.\\
+(2) The interval between the first and last temperature measurements
 should be at least 19 hours.
 
 **Disclaimer:**\\
