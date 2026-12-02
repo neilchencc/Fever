@@ -79,7 +79,6 @@ if os.path.exists(LOGO_FILE):
     )
 else:
     st.title("Fever Prediction in Children")
-st.caption("DenseNet121 · temperature-curve image model (zero substitution)")
 
 st.markdown("""
 **App Description:**
